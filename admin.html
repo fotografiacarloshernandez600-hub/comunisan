@@ -418,11 +418,27 @@
           </div>
 
           <div class="open-answers">
-            <h3 style="font-size:13px;letter-spacing:3px;text-transform:uppercase;color:var(--gold-deep);font-weight:600;margin:0 0 10px;">Respuestas abiertas</h3>
+            <h3 style="font-size:13px;letter-spacing:3px;text-transform:uppercase;color:var(--gold-deep);font-weight:600;margin:0 0 10px;">Por qué quiere unirse e ideas</h3>
             ${c.porque ? `<div class="qa"><div class="q">¿Por qué quiere unirse?</div><div class="a">${esc(c.porque)}</div></div>` : ''}
-            ${c.idea   ? `<div class="qa"><div class="q">Idea propuesta para las redes</div><div class="a">${esc(c.idea)}</div></div>` : ''}
+            ${c.idea   ? `<div class="qa"><div class="q">Idea para las redes</div><div class="a">${esc(c.idea)}</div></div>` : ''}
             ${c.extra  ? `<div class="qa"><div class="q">Algo más sobre él/ella</div><div class="a">${esc(c.extra)}</div></div>` : ''}
             ${c.referencia ? `<div class="qa"><div class="q">Referencia en la parroquia</div><div class="a">${esc(c.referencia)}</div></div>` : ''}
+
+            <h3 style="font-size:13px;letter-spacing:3px;text-transform:uppercase;color:var(--gold-deep);font-weight:600;margin:14px 0 10px;">Habilidades y experiencia</h3>
+            ${c.exp_contenido    ? `<div class="qa"><div class="q">¿Ha tomado fotos/videos o creado contenido? ¿Cómo aprendió?</div><div class="a">${esc(c.exp_contenido)}</div></div>` : ''}
+            ${c.exp_herramientas ? `<div class="qa"><div class="q">¿Qué apps o herramientas usa?</div><div class="a">${esc(c.exp_herramientas)}</div></div>` : ''}
+            ${c.exp_proyectos    ? `<div class="qa"><div class="q">¿Ha participado en algún proyecto creativo?</div><div class="a">${esc(c.exp_proyectos)}</div></div>` : ''}
+
+            <h3 style="font-size:13px;letter-spacing:3px;text-transform:uppercase;color:var(--gold-deep);font-weight:600;margin:14px 0 10px;">Situaciones hipotéticas</h3>
+            ${c.hip_transmision ? `<div class="qa"><div class="q">Si falla el internet en una transmisión en vivo…</div><div class="a">${esc(c.hip_transmision)}</div></div>` : ''}
+            ${c.hip_foto        ? `<div class="qa"><div class="q">Una foto buena pero con alguien en situación incómoda…</div><div class="a">${esc(c.hip_foto)}</div></div>` : ''}
+            ${c.hip_correccion  ? `<div class="qa"><div class="q">Si le dicen que hay que rehacer un video…</div><div class="a">${esc(c.hip_correccion)}</div></div>` : ''}
+            ${c.hip_urgente     ? `<div class="qa"><div class="q">Publicación urgente sin mucho tiempo…</div><div class="a">${esc(c.hip_urgente)}</div></div>` : ''}
+
+            <h3 style="font-size:13px;letter-spacing:3px;text-transform:uppercase;color:var(--gold-deep);font-weight:600;margin:14px 0 10px;">Expectativas del equipo</h3>
+            ${c.exp_aprender ? `<div class="qa"><div class="q">¿Qué espera aprender o desarrollar?</div><div class="a">${esc(c.exp_aprender)}</div></div>` : ''}
+            ${c.exp_ambiente ? `<div class="qa"><div class="q">¿Cómo se imagina el ambiente del equipo?</div><div class="a">${esc(c.exp_ambiente)}</div></div>` : ''}
+            ${c.exp_preocupa ? `<div class="qa"><div class="q">¿Algo que le preocupa del servicio?</div><div class="a">${esc(c.exp_preocupa)}</div></div>` : ''}
           </div>
 
           ${date ? `<div style="font-size:12px;color:#a3937a;margin-top:10px;">Enviado el ${date}</div>` : ''}
