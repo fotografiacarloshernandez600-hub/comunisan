@@ -347,9 +347,10 @@
       </div>
     </div>
 
-    <!-- 6. Preguntas abiertas -->
+    <!-- 6. Cuéntanos más -->
     <div class="card">
-      <h2><span class="num">6</span> Cuéntanos más</h2>
+      <h2><span class="num">6</span> Cuéntanos más sobre ti</h2>
+      <p class="desc">No hay respuestas correctas o incorrectas — solo queremos conocerte mejor.</p>
 
       <div class="field">
         <label>¿Por qué quieres unirte al equipo de comunicación de la parroquia? <span class="required-star">*</span></label>
@@ -364,6 +365,74 @@
       <div class="field">
         <label>¿Hay algo más que quieras contarnos sobre ti?</label>
         <textarea id="extra" placeholder="Opcional..."></textarea>
+      </div>
+    </div>
+
+    <!-- 7. Habilidades y experiencia -->
+    <div class="card">
+      <h2><span class="num">7</span> Tu experiencia y habilidades</h2>
+      <p class="desc">Cuéntanos con tus propias palabras, no importa si no tienes experiencia formal.</p>
+
+      <div class="field">
+        <label>¿Has tomado fotos, grabado videos o creado contenido para redes sociales antes? Cuéntanos qué has hecho y cómo lo aprendiste.</label>
+        <textarea id="exp_contenido" placeholder="Ej: Le tomé fotos a eventos de mi escuela, aprendí a editar viendo videos en YouTube..."></textarea>
+      </div>
+
+      <div class="field">
+        <label>¿Usas alguna aplicación o herramienta para editar fotos, videos o diseñar? ¿Cuál y qué tan seguido la usas?</label>
+        <textarea id="exp_herramientas" placeholder="Ej: Uso CapCut casi todos los días para hacer reels, también sé un poco de Canva..."></textarea>
+      </div>
+
+      <div class="field">
+        <label>¿Has participado en algún proyecto, grupo o equipo donde hayas contribuido con algo creativo (aunque no sea de iglesia)? Cuéntanos.</label>
+        <textarea id="exp_proyectos" placeholder="Ej: Hice el periódico mural de mi salón, ayudé con las redes de un negocio familiar..."></textarea>
+      </div>
+    </div>
+
+    <!-- 8. Situaciones hipotéticas -->
+    <div class="card">
+      <h2><span class="num">8</span> ¿Qué harías si…?</h2>
+      <p class="desc">Estas preguntas nos ayudan a conocer tu criterio y forma de pensar.</p>
+
+      <div class="field">
+        <label>Estás transmitiendo en vivo la misa y de repente falla el internet. ¿Qué harías?</label>
+        <textarea id="hip_transmision" placeholder="Cuéntanos cómo reaccionarías..."></textarea>
+      </div>
+
+      <div class="field">
+        <label>Tomas una foto durante la misa que quedó muy bien, pero en ella se ve a una persona en una situación incómoda. ¿La publicas o no? ¿Por qué?</label>
+        <textarea id="hip_foto" placeholder="Cuéntanos qué decidirías y por qué..."></textarea>
+      </div>
+
+      <div class="field">
+        <label>Alguien del equipo te dice que no le gustó cómo editaste un video y que hay que hacerlo de nuevo. ¿Cómo reaccionas?</label>
+        <textarea id="hip_correccion" placeholder="Cuéntanos cómo lo manejarías..."></textarea>
+      </div>
+
+      <div class="field">
+        <label>Te piden publicar algo urgente en las redes de la parroquia pero en ese momento no tienes mucho tiempo. ¿Qué haces?</label>
+        <textarea id="hip_urgente" placeholder="Cuéntanos qué harías..."></textarea>
+      </div>
+    </div>
+
+    <!-- 9. Expectativas -->
+    <div class="card">
+      <h2><span class="num">9</span> Tus expectativas del equipo</h2>
+      <p class="desc">Queremos que esto también sea valioso para ti, no solo para la parroquia.</p>
+
+      <div class="field">
+        <label>¿Qué esperas aprender o desarrollar siendo parte del equipo de comunicación?</label>
+        <textarea id="exp_aprender" placeholder="Ej: Quiero aprender a editar mejor, quiero mejorar mi fotografía..."></textarea>
+      </div>
+
+      <div class="field">
+        <label>¿Cómo te imaginas que trabaja un equipo de comunicación parroquial? ¿Qué tipo de ambiente esperas encontrar?</label>
+        <textarea id="exp_ambiente" placeholder="Cuéntanos cómo te lo imaginas..."></textarea>
+      </div>
+
+      <div class="field">
+        <label>¿Hay algo que te preocupe o que creas que podría costarte de este servicio?</label>
+        <textarea id="exp_preocupa" placeholder="No tengas miedo de ser honesto, esto nos ayuda a acompañarte mejor..."></textarea>
       </div>
     </div>
 
@@ -447,6 +516,22 @@
     const idea = document.getElementById('idea').value.trim();
     const extra = document.getElementById('extra').value.trim();
 
+    // habilidades y experiencia
+    const exp_contenido    = document.getElementById('exp_contenido').value.trim();
+    const exp_herramientas = document.getElementById('exp_herramientas').value.trim();
+    const exp_proyectos    = document.getElementById('exp_proyectos').value.trim();
+
+    // situaciones hipotéticas
+    const hip_transmision = document.getElementById('hip_transmision').value.trim();
+    const hip_foto        = document.getElementById('hip_foto').value.trim();
+    const hip_correccion  = document.getElementById('hip_correccion').value.trim();
+    const hip_urgente     = document.getElementById('hip_urgente').value.trim();
+
+    // expectativas
+    const exp_aprender  = document.getElementById('exp_aprender').value.trim();
+    const exp_ambiente  = document.getElementById('exp_ambiente').value.trim();
+    const exp_preocupa  = document.getElementById('exp_preocupa').value.trim();
+
     if (!nombre || !edad || !telefono || !porque) {
       showToast('Por favor completa los campos obligatorios.');
       return;
@@ -507,6 +592,9 @@
       await addDoc(collection(db, 'postulantes'), {
         nombre, edad, telefono, ocupacion, referencia,
         areas, porque, idea, extra,
+        exp_contenido, exp_herramientas, exp_proyectos,
+        hip_transmision, hip_foto, hip_correccion, hip_urgente,
+        exp_aprender, exp_ambiente, exp_preocupa,
         scores, scorePct, level, recText,
         timestamp: serverTimestamp()
       });
