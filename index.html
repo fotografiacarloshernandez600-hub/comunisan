@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cuestionario · Dimensión de Comunicación</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#FBF5E6; --cream-deep:#F3E8D2;
+    --gold:#C8992C; --gold-deep:#8A6418;
+    --ink:#2B2118; --maroon:#9C3B26; --green:#5C7A3A;
+    --card:#ffffff;
+  }
+  *{box-sizing:border-box;}
+  body{ margin:0; font-family:'Space Grotesk',sans-serif; background:var(--cream); color:var(--ink); padding:24px 16px 80px; }
+  .wrap{ max-width:700px; margin:0 auto; }
+
+  /* header */
+  .parish-header{ display:flex; align-items:center; gap:14px; margin-bottom:24px; }
+  .parish-header img{ width:64px; height:64px; object-fit:contain; }
+  .parish-header .ph-text .eyebrow{ font-size:11px; letter-spacing:3px; text-transform:uppercase; color:var(--gold-deep); font-weight:600; }
+  .parish-header .ph-text h1{ font-family:'Fraunces',serif; font-weight:600; font-size:22px; margin:2px 0 0; line-height:1.2; }
+  .lead{ font-size:14.5px; color:#5a4d3f; line-height:1.55; margin-bottom:24px; background:var(--card); border:1px solid var(--cream-deep); border-radius:12px; padding:14px 16px; }
+
+  /* cards */
+  .card{ background:var(--card); border:1px solid var(--cream-deep); border-radius:16px; padding:20px 18px 10px; margin-bottom:16px; box-shadow:0 2px 10px rgba(140,100,30,0.06); }
+  .card h2{ font-family:'Fraunces',serif; font-weight:600; font-size:18px; margin:0 0 4px; display:flex; align-items:center; gap:10px; }
+  .card h2 .num{ display:inline-flex; align-items:center; justify-content:center; width:28px; height:28px; border-radius:50%; background:var(--gold); color:#fff; font-size:13px; font-family:'Space Grotesk',sans-serif; font-weight:700; flex-shrink:0; }
+  .card .desc{ font-size:13px; color:#8a7a64; margin:0 0 14px; }
+
+  /* fields */
+  .field{ margin-bottom:18px; }
+  .field label{ display:block; font-size:14px; font-weight:600; margin-bottom:7px; }
+  .hint{ font-size:12px; color:#a3937a; font-weight:400; display:block; margin-top:3px; }
+  input[type=text], input[type=number], input[type=tel]{
+    width:100%; padding:10px 12px; border:1.5px solid var(--cream-deep); border-radius:10px;
+    font-family:inherit; font-size:15px; background:var(--cream);
+  }
+  input:focus{ outline:2px solid var(--gold); border-color:var(--gold); }
+  textarea{ width:100%; min-height:80px; padding:10px 12px; border:1.5px solid var(--cream-deep); border-radius:10px; font-family:inherit; font-size:14px; background:var(--cream); resize:vertical; }
+  textarea:focus{ outline:2px solid var(--gold); border-color:var(--gold); }
+
+  /* scale */
+  .scale{ display:flex; gap:7px; }
+  .scale button{
+    flex:1; padding:11px 4px; border:1.5px solid var(--cream-deep); background:var(--cream);
+    border-radius:10px; font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:15px;
+    color:var(--ink); cursor:pointer; transition:.15s;
+  }
+  .scale button:hover{ border-color:var(--gold); background:#fdf0d5; }
+  .scale button.active{ background:var(--gold); border-color:var(--gold); color:#fff; }
+  .scale-labels{ display:flex; justify-content:space-between; font-size:11px; color:#a3937a; margin-top:5px; padding:0 2px; }
+
+  /* chips */
+  .chips{ display:flex; flex-wrap:wrap; gap:9px; }
+  .chips label{ display:flex; align-items:center; gap:7px; padding:8px 15px; border:1.5px solid var(--cream-deep); border-radius:999px; font-size:13.5px; font-weight:600; cursor:pointer; background:var(--cream); transition:.15s; }
+  .chips input{ display:none; }
+  .chips label.checked{ background:rgba(200,153,44,0.15); border-color:var(--gold); color:var(--gold-deep); }
+
+  /* bottom bar */
+  .bottom-bar{ position:sticky; bottom:14px; display:flex; gap:10px; margin-top:18px; }
+  button.primary{
+    flex:1; padding:15px; border:none; border-radius:14px; background:var(--maroon); color:#fff;
+    font-family:'Fraunces',serif; font-weight:600; font-size:18px; cursor:pointer;
+    box-shadow:0 6px 18px rgba(156,59,38,0.30); transition:.15s;
+  }
+  button.primary:hover{ background:#82301f; }
+  button.primary:disabled{ background:#c4a89a; box-shadow:none; cursor:not-allowed; }
+  button.ghost{ padding:15px 16px; border:1.5px solid var(--gold-deep); border-radius:14px; background:transparent; color:var(--gold-deep); font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:14px; cursor:pointer; }
+
+  /* states */
+  #toast{ display:none; position:fixed; bottom:30px; left:50%; transform:translateX(-50%); background:var(--ink); color:#fff; padding:12px 24px; border-radius:10px; font-size:14px; font-weight:600; z-index:99; white-space:nowrap; }
+  #success-screen{ display:none; text-align:center; padding:60px 20px; }
+  #success-screen .icon{ font-size:60px; margin-bottom:16px; }
+  #success-screen h2{ font-family:'Fraunces',serif; font-size:30px; margin:0 0 10px; }
+  #success-screen p{ color:#5a4d3f; font-size:15px; }
+  .required-star{ color:var(--maroon); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="parish-header">
+    <div class="ph-text">
+      <div class="eyebrow">Parroquia San Marcos Evangelista · Paraíso, Tabasco</div>
+      <h1>Cuestionario de postulación<br>Dimensión de Comunicación</h1>
+    </div>
+  </div>
+
+  <div class="lead">
+    Gracias por tu interés en sumarte a nuestro equipo. Este cuestionario nos ayuda a conocerte mejor y ubicarte en el área donde mejor puedas servir. Responde con honestidad, no hay respuestas incorrectas. <strong>Todos los campos marcados con <span class="required-star">*</span> son obligatorios.</strong>
+  </div>
+
+  <div id="success-screen">
+    <div class="icon">🙏</div>
+    <h2>¡Gracias por postularte!</h2>
+    <p>Tus respuestas han sido enviadas. Nos pondremos en contacto contigo pronto.<br><br>
+    <em>Que San Marcos Evangelista guíe tu camino.</em></p>
+  </div>
+
+  <form id="form">
+
+    <!-- 1. Datos personales -->
+    <div class="card">
+      <h2><span class="num">1</span> Datos personales</h2>
+      <div class="field">
+        <label>Nombre completo <span class="required-star">*</span></label>
+        <input type="text" id="nombre" placeholder="Nombre y apellido" required>
+      </div>
+      <div class="field">
+        <label>Edad <span class="required-star">*</span></label>
+        <input type="number" id="edad" placeholder="Ej. 19" min="13" max="99" required>
+      </div>
+      <div class="field">
+        <label>Teléfono / WhatsApp <span class="required-star">*</span></label>
+        <input type="tel" id="telefono" placeholder="Ej. 993 123 4567" required>
+      </div>
+      <div class="field">
+        <label>Ocupación <span class="required-star">*</span></label>
+        <div class="chips" id="ocupacion">
+          <label><input type="radio" name="ocupacion" value="Estudia"> Estudia</label>
+          <label><input type="radio" name="ocupacion" value="Trabaja"> Trabaja</label>
+          <label><input type="radio" name="ocupacion" value="Estudia y trabaja"> Estudia y trabaja</label>
+          <label><input type="radio" name="ocupacion" value="Otro"> Otro</label>
+        </div>
+      </div>
+      <div class="field">
+        <label>¿Alguien de la parroquia puede dar referencia de ti? <span class="hint">(opcional — nombre del catequista, sacerdote, líder de grupo, etc.)</span></label>
+        <input type="text" id="referencia" placeholder="Ej. Catequista Ana / P. Juan">
+      </div>
+    </div>
+
+    <!-- 2. Vida parroquial -->
+    <div class="card">
+      <h2><span class="num">2</span> Tu vida en la parroquia</h2>
+      <p class="desc">En una escala del 1 al 5, donde 1 es "poco / casi nunca" y 5 es "mucho / siempre".</p>
+
+      <div class="field">
+        <label>¿Con qué frecuencia asistes a misa o actividades de la parroquia?</label>
+        <div class="scale" data-q="asistencia">
+          <button type="button" data-v="1">1</button><button type="button" data-v="2">2</button>
+          <button type="button" data-v="3">3</button><button type="button" data-v="4">4</button>
+          <button type="button" data-v="5">5</button>
+        </div>
+        <div class="scale-labels"><span>Casi nunca</span><span>Cada semana o más</span></div>
+      </div>
+
+      <div class="field">
+        <label>¿Has participado antes en algún grupo, ministerio o servicio parroquial?</label>
+        <div class="scale" data-q="participacion">
+          <button type="button" data-v="1">1</button><button type="button" data-v="2">2</button>
+          <button type="button" data-v="3">3</button><button type="button" data-v="4">4</button>
+          <button type="button" data-v="5">5</button>
+        </div>
+        <div class="scale-labels"><span>Nunca</span><span>Activo actualmente</span></div>
+      </div>
+
+      <div class="field">
+        <label>¿Qué tan seguido te confiesas y comulgas?</label>
+        <div class="scale" data-q="sacramentos">
+          <button type="button" data-v="1">1</button><button type="button" data-v="2">2</button>
+          <button type="button" data-v="3">3</button><button type="button" data-v="4">4</button>
+          <button type="button" data-v="5">5</button>
+        </div>
+        <div class="scale-labels"><span>Casi nunca</span><span>Con frecuencia</span></div>
+      </div>
+
+      <div class="field">
+        <label>¿Conoces las partes esenciales de la misa (entrada, liturgia de la palabra, consagración, comunión, etc.)?</label>
+        <div class="scale" data-q="partes_misa">
+          <button type="button" data-v="1">1</button><button type="button" data-v="2">2</button>
+          <button type="button" data-v="3">3</button><button type="button" data-v="4">4</button>
+          <button type="button" data-v="5">5</button>
+        </div>
+        <div class="scale-labels"><span>No las conozco bien</span><span>Las conozco muy bien</span></div>
+        <span class="hint">Importante para saber cuándo y cómo capturar momentos sin interrumpir partes sagradas.</span>
+      </div>
+
+      <div class="field">
+        <label>¿Cuánta disponibilidad tienes los fines de semana y en eventos especiales?</label>
+        <div class="scale" data-q="disponibilidad">
+          <button type="button" data-v="1">1</button><button type="button" data-v="2">2</button>
+          <button type="button" data-v="3">3</button><button type="button" data-v="4">4</button>
+          <button type="button" data-v="5">5</button>
+        </div>
+        <div class="scale-labels"><span>Muy limitada</span><span>Amplia</span></div>
+      </div>
+
+      <div class="field">
+        <label>¿Qué tan genuino y claro es tu deseo de servir a la comunidad (no solo de "hacer contenido")?</label>
+        <div class="scale" data-q="motivacion">
+          <button type="button" data-v="1">1</button><button type="button" data-v="2">2</button>
+          <button type="button" data-v="3">3</button><button type="button" data-v="4">4</button>
+          <button type="button" data-v="5">5</button>
+        </div>
+        <div class="scale-labels"><span>Solo me llama el contenido</span><span>Quiero servir a la parroquia</span></div>
+      </div>
+    </div>
+
+    <!-- 3. Áreas de interés -->
+    <div class="card">
+      <h2><span class="num">3</span> Áreas de interés</h2>
+      <div class="field">
+        <label>¿En qué áreas te gustaría participar? <span class="hint">(puedes marcar varias)</span></label>
+        <div class="chips" id="areas">
+          <label><input type="checkbox" value="Fotografía"> 📷 Fotografía</label>
+          <label><input type="checkbox" value="Video"> 🎬 Video</label>
+          <label><input type="checkbox" value="Redes sociales"> 📱 Redes sociales</label>
+          <label><input type="checkbox" value="Edición"> ✂️ Edición</label>
+          <label><input type="checkbox" value="Diseño gráfico"> 🎨 Diseño gráfico</label>
+          <label><input type="checkbox" value="Locución / streaming"> 🎙️ Locución / streaming</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. Habilidades técnicas -->
+    <div class="card">
+      <h2><span class="num">4</span> Habilidades técnicas</h2>
+      <p class="desc">Sé honesto. No necesitas saber todo — solo queremos saber en qué área acompañarte mejor.</p>
+
+      <div class="field">
+        <label>Fotografía y video con celular</label>
+        <div class="scale" data-q="foto_video">
+          <button type="button" data-v="1">1</button><button type="button" data-v="2">2</button>
+          <button type="button" data-v="3">3</button><button type="button" data-v="4">4</button>
+          <button type="button" data-v="5">5</button>
+        </div>
+        <div class="scale-labels"><span>Sin práctica</span><span>Muy hábil</span></div>
+      </div>
+
+      <div class="field">
+        <label>Edición de fotos/videos (CapCut, InShot, Lightroom, etc.)</label>
+        <div class="scale" data-q="edicion">
+          <button type="button" data-v="1">1</button><button type="button" data-v="2">2</button>
+          <button type="button" data-v="3">3</button><button type="button" data-v="4">4</button>
+          <button type="button" data-v="5">5</button>
+        </div>
+        <div class="scale-labels"><span>Sin práctica</span><span>Muy hábil</span></div>
+      </div>
+
+      <div class="field">
+        <label>Manejo de redes sociales como creador (historias, reels, publicaciones)</label>
+        <div class="scale" data-q="redes">
+          <button type="button" data-v="1">1</button><button type="button" data-v="2">2</button>
+          <button type="button" data-v="3">3</button><button type="button" data-v="4">4</button>
+          <button type="button" data-v="5">5</button>
+        </div>
+        <div class="scale-labels"><span>Solo soy usuario</span><span>Creo contenido constantemente</span></div>
+      </div>
+
+      <div class="field">
+        <label>Diseño gráfico (Canva, Photoshop, etc.)</label>
+        <div class="scale" data-q="diseno">
+          <button type="button" data-v="1">1</button><button type="button" data-v="2">2</button>
+          <button type="button" data-v="3">3</button><button type="button" data-v="4">4</button>
+          <button type="button" data-v="5">5</button>
+        </div>
+        <div class="scale-labels"><span>Sin práctica</span><span>Muy hábil</span></div>
+      </div>
+
+      <div class="field">
+        <label>Hablar frente a cámara o micrófono</label>
+        <div class="scale" data-q="locucion">
+          <button type="button" data-v="1">1</button><button type="button" data-v="2">2</button>
+          <button type="button" data-v="3">3</button><button type="button" data-v="4">4</button>
+          <button type="button" data-v="5">5</button>
+        </div>
+        <div class="scale-labels"><span>Me cuesta mucho</span><span>Me sale muy natural</span></div>
+      </div>
+
+      <div class="field">
+        <label>Transmisiones en vivo (streaming de misas o eventos)</label>
+        <div class="scale" data-q="streaming">
+          <button type="button" data-v="1">1</button><button type="button" data-v="2">2</button>
+          <button type="button" data-v="3">3</button><button type="button" data-v="4">4</button>
+          <button type="button" data-v="5">5</button>
+        </div>
+        <div class="scale-labels"><span>Sin práctica</span><span>Lo he hecho antes</span></div>
+      </div>
+    </div>
+
+    <!-- 5. Criterio y compromiso -->
+    <div class="card">
+      <h2><span class="num">5</span> Criterio y compromiso</h2>
+
+      <div class="field">
+        <label>¿Qué tan claro tienes qué tipo de contenido NO se debe publicar en las redes de una parroquia?</label>
+        <div class="scale" data-q="criterio">
+          <button type="button" data-v="1">1</button><button type="button" data-v="2">2</button>
+          <button type="button" data-v="3">3</button><button type="button" data-v="4">4</button>
+          <button type="button" data-v="5">5</button>
+        </div>
+        <div class="scale-labels"><span>No lo tengo claro</span><span>Muy claro</span></div>
+      </div>
+
+      <div class="field">
+        <label>¿Entiendes el "tono" que debe tener la comunicación parroquial: cálido, respetuoso, evangelizador?</label>
+        <div class="scale" data-q="tono">
+          <button type="button" data-v="1">1</button><button type="button" data-v="2">2</button>
+          <button type="button" data-v="3">3</button><button type="button" data-v="4">4</button>
+          <button type="button" data-v="5">5</button>
+        </div>
+        <div class="scale-labels"><span>No lo tengo claro</span><span>Muy claro</span></div>
+      </div>
+
+      <div class="field">
+        <label>¿Entiendes que no debes compartir imágenes o datos de otras personas sin su permiso?</label>
+        <div class="scale" data-q="confidencialidad">
+          <button type="button" data-v="1">1</button><button type="button" data-v="2">2</button>
+          <button type="button" data-v="3">3</button><button type="button" data-v="4">4</button>
+          <button type="button" data-v="5">5</button>
+        </div>
+        <div class="scale-labels"><span>No lo había pensado</span><span>Totalmente claro</span></div>
+      </div>
+
+      <div class="field">
+        <label>¿Cómo respondes cuando te corrigen o te dan retroalimentación sobre tu trabajo?</label>
+        <div class="scale" data-q="feedback">
+          <button type="button" data-v="1">1</button><button type="button" data-v="2">2</button>
+          <button type="button" data-v="3">3</button><button type="button" data-v="4">4</button>
+          <button type="button" data-v="5">5</button>
+        </div>
+        <div class="scale-labels"><span>Me cuesta aceptarlo</span><span>Lo recibo con agrado</span></div>
+      </div>
+
+      <div class="field">
+        <label>¿Qué tan dispuesto estás a aprender herramientas y formas de trabajo nuevas?</label>
+        <div class="scale" data-q="aprendizaje">
+          <button type="button" data-v="1">1</button><button type="button" data-v="2">2</button>
+          <button type="button" data-v="3">3</button><button type="button" data-v="4">4</button>
+          <button type="button" data-v="5">5</button>
+        </div>
+        <div class="scale-labels"><span>Prefiero lo que ya sé</span><span>Muy abierto</span></div>
+      </div>
+
+      <div class="field">
+        <label>¿Cómo manejas las tareas con fechas límite?</label>
+        <div class="scale" data-q="responsabilidad">
+          <button type="button" data-v="1">1</button><button type="button" data-v="2">2</button>
+          <button type="button" data-v="3">3</button><button type="button" data-v="4">4</button>
+          <button type="button" data-v="5">5</button>
+        </div>
+        <div class="scale-labels"><span>Me cuesta cumplirlas</span><span>Siempre las cumplo</span></div>
+      </div>
+    </div>
+
+    <!-- 6. Preguntas abiertas -->
+    <div class="card">
+      <h2><span class="num">6</span> Cuéntanos más</h2>
+
+      <div class="field">
+        <label>¿Por qué quieres unirte al equipo de comunicación de la parroquia? <span class="required-star">*</span></label>
+        <textarea id="porque" placeholder="Cuéntanos con tus propias palabras..." required></textarea>
+      </div>
+
+      <div class="field">
+        <label>¿Qué idea propondrías para mejorar o renovar el contenido de nuestras redes sociales?</label>
+        <textarea id="idea" placeholder="Puede ser cualquier idea, no importa si es pequeña..."></textarea>
+      </div>
+
+      <div class="field">
+        <label>¿Hay algo más que quieras contarnos sobre ti?</label>
+        <textarea id="extra" placeholder="Opcional..."></textarea>
+      </div>
+    </div>
+
+    <div class="bottom-bar">
+      <button type="submit" class="primary" id="submitBtn">Enviar cuestionario</button>
+    </div>
+  </form>
+</div>
+
+<div id="toast"></div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
+  import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCjpmUpobKIohYT1cgCgstcFx65gOUjIL8",
+    authDomain: "cuestionario-44562.firebaseapp.com",
+    projectId: "cuestionario-44562",
+    storageBucket: "cuestionario-44562.firebasestorage.app",
+    messagingSenderId: "970724147472",
+    appId: "1:970724147472:web:9ab8674cff696e589de595"
+  };
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  // ---- scale buttons ----
+  document.querySelectorAll('.scale').forEach(scale => {
+    scale.addEventListener('click', e => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      scale.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      scale.dataset.value = btn.dataset.v;
+    });
+  });
+
+  // ---- chips ----
+  document.querySelectorAll('.chips').forEach(group => {
+    group.querySelectorAll('label').forEach(label => {
+      label.addEventListener('click', () => {
+        setTimeout(() => {
+          group.querySelectorAll('label').forEach(l => {
+            const inp = l.querySelector('input');
+            l.classList.toggle('checked', inp.checked);
+          });
+        }, 0);
+      });
+    });
+  });
+
+  function getVal(name) {
+    const el = document.querySelector(`.scale[data-q="${name}"]`);
+    return el && el.dataset.value ? parseInt(el.dataset.value) : null;
+  }
+
+  function avg(arr) {
+    const vals = arr.filter(v => v !== null && v !== undefined);
+    if (!vals.length) return null;
+    return vals.reduce((a, b) => a + b, 0) / vals.length;
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.display = 'block';
+    setTimeout(() => t.style.display = 'none', 3000);
+  }
+
+  document.getElementById('form').addEventListener('submit', async e => {
+    e.preventDefault();
+
+    const nombre = document.getElementById('nombre').value.trim();
+    const edad = document.getElementById('edad').value.trim();
+    const telefono = document.getElementById('telefono').value.trim();
+    const ocupacionEl = document.querySelector('#ocupacion input:checked');
+    const ocupacion = ocupacionEl ? ocupacionEl.value : '';
+    const referencia = document.getElementById('referencia').value.trim();
+    const areas = Array.from(document.querySelectorAll('#areas input:checked')).map(i => i.value);
+    const porque = document.getElementById('porque').value.trim();
+    const idea = document.getElementById('idea').value.trim();
+    const extra = document.getElementById('extra').value.trim();
+
+    if (!nombre || !edad || !telefono || !porque) {
+      showToast('Por favor completa los campos obligatorios.');
+      return;
+    }
+    if (!ocupacion) {
+      showToast('Selecciona tu ocupación.');
+      return;
+    }
+
+    // compute scores
+    const espiritual = avg([getVal('asistencia'), getVal('participacion'), getVal('motivacion'), getVal('disponibilidad'), getVal('sacramentos'), getVal('partes_misa')]);
+    const criterio = avg([getVal('criterio'), getVal('tono'), getVal('confidencialidad'), getVal('partes_misa')]);
+    const compromiso = avg([getVal('responsabilidad'), getVal('feedback'), getVal('aprendizaje')]);
+    const techAvg = avg([getVal('foto_video'), getVal('edicion'), getVal('redes'), getVal('diseno'), getVal('locucion'), getVal('streaming')]);
+
+    let totalWeight = 0, weightedSum = 0;
+    if (espiritual !== null) { weightedSum += espiritual * 2; totalWeight += 2; }
+    if (criterio !== null)   { weightedSum += criterio * 1.5;  totalWeight += 1.5; }
+    if (compromiso !== null) { weightedSum += compromiso * 1;  totalWeight += 1; }
+    if (techAvg !== null)    { weightedSum += techAvg * 1;     totalWeight += 1; }
+
+    const score5 = totalWeight > 0 ? weightedSum / totalWeight : 0;
+    const scorePct = Math.round((score5 / 5) * 100);
+
+    const asistenciaVal = getVal('asistencia');
+    let level, recText;
+    if (asistenciaVal !== null && asistenciaVal <= 2) {
+      level = 'low';
+      recText = 'Antes de integrarlo, invítalo a acercarse más a la vida parroquial. Mantén el contacto para la próxima convocatoria.';
+    } else if (scorePct >= 75) {
+      level = 'high';
+      recText = 'Muy buen perfil: compromiso parroquial sólido. Se recomienda integrarlo e iniciar capacitación pronto.';
+    } else if (scorePct >= 55) {
+      level = 'mid';
+      recText = 'Buen candidato. Puede integrarse con acompañamiento cercano al inicio.';
+    } else {
+      level = 'low';
+      recText = 'Aún necesita desarrollar algunas áreas. Considera tareas pequeñas antes de un rol fijo.';
+    }
+
+    const scores = {
+      asistencia: getVal('asistencia'), participacion: getVal('participacion'),
+      motivacion: getVal('motivacion'), disponibilidad: getVal('disponibilidad'),
+      sacramentos: getVal('sacramentos'), partes_misa: getVal('partes_misa'),
+      foto_video: getVal('foto_video'), edicion: getVal('edicion'),
+      redes: getVal('redes'), diseno: getVal('diseno'),
+      locucion: getVal('locucion'), streaming: getVal('streaming'),
+      criterio: getVal('criterio'), tono: getVal('tono'),
+      confidencialidad: getVal('confidencialidad'), feedback: getVal('feedback'),
+      aprendizaje: getVal('aprendizaje'), responsabilidad: getVal('responsabilidad')
+    };
+
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.textContent = 'Enviando…';
+
+    try {
+      await addDoc(collection(db, 'postulantes'), {
+        nombre, edad, telefono, ocupacion, referencia,
+        areas, porque, idea, extra,
+        scores, scorePct, level, recText,
+        timestamp: serverTimestamp()
+      });
+
+      document.getElementById('form').style.display = 'none';
+      document.getElementById('success-screen').style.display = 'block';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (err) {
+      console.error(err);
+      showToast('Error al enviar. Revisa tu conexión e intenta de nuevo.');
+      btn.disabled = false;
+      btn.textContent = 'Enviar cuestionario';
+    }
+  });
+</script>
+</body>
+</html>

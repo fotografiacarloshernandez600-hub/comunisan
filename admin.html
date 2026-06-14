@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin · Dimensión de Comunicación</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#FBF5E6; --cream-deep:#F3E8D2;
+    --gold:#C8992C; --gold-deep:#8A6418;
+    --ink:#2B2118; --maroon:#9C3B26; --green:#5C7A3A;
+    --card:#ffffff; --bg:#F0E9D8;
+  }
+  *{box-sizing:border-box;}
+  body{ margin:0; font-family:'Space Grotesk',sans-serif; background:var(--bg); color:var(--ink); min-height:100vh; }
+
+  /* ---- PIN SCREEN ---- */
+  #pin-screen{
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    min-height:100vh; padding:24px;
+  }
+  #pin-screen .logo-area{ text-align:center; margin-bottom:32px; }
+  #pin-screen .logo-area .eyebrow{ font-size:12px; letter-spacing:4px; text-transform:uppercase; color:var(--gold-deep); font-weight:600; }
+  #pin-screen .logo-area h1{ font-family:'Fraunces',serif; font-size:26px; margin:6px 0 0; }
+  #pin-screen .logo-area .sub{ font-size:14px; color:#7a6a58; margin-top:6px; }
+  .pin-box{
+    background:var(--card); border:1px solid var(--cream-deep); border-radius:20px;
+    padding:32px 28px; width:100%; max-width:360px;
+    box-shadow:0 8px 32px rgba(140,100,30,0.12);
+  }
+  .pin-box h2{ font-family:'Fraunces',serif; font-size:22px; margin:0 0 6px; }
+  .pin-box p{ font-size:13.5px; color:#7a6a58; margin:0 0 20px; }
+  .pin-box input{
+    width:100%; padding:14px 16px; border:1.5px solid var(--cream-deep); border-radius:12px;
+    font-family:'Space Grotesk',sans-serif; font-size:22px; letter-spacing:8px; text-align:center;
+    background:var(--cream); font-weight:700; margin-bottom:14px;
+  }
+  .pin-box input:focus{ outline:2px solid var(--gold); border-color:var(--gold); }
+  .pin-box button{
+    width:100%; padding:14px; border:none; border-radius:12px; background:var(--maroon); color:#fff;
+    font-family:'Fraunces',serif; font-weight:600; font-size:18px; cursor:pointer;
+    box-shadow:0 4px 14px rgba(156,59,38,0.28);
+  }
+  .pin-box button:hover{ background:#82301f; }
+  .pin-error{ color:var(--maroon); font-size:13px; margin-top:10px; text-align:center; display:none; }
+
+  /* ---- ADMIN PANEL ---- */
+  #admin-panel{ display:none; }
+  .topbar{
+    background:var(--ink); color:#fff; padding:16px 24px;
+    display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;
+    position:sticky; top:0; z-index:10;
+  }
+  .topbar .brand{ display:flex; flex-direction:column; }
+  .topbar .brand .eyebrow{ font-size:11px; letter-spacing:3px; text-transform:uppercase; color:var(--gold); }
+  .topbar .brand h1{ font-family:'Fraunces',serif; font-size:20px; margin:2px 0 0; }
+  .topbar-actions{ display:flex; gap:10px; align-items:center; }
+  .topbar-actions .badge{
+    background:var(--gold); color:var(--ink); font-weight:700; font-size:13px;
+    padding:5px 12px; border-radius:999px;
+  }
+  .topbar-actions .btn-out{
+    background:transparent; border:1.5px solid rgba(255,255,255,0.3); color:#fff;
+    padding:8px 14px; border-radius:10px; font-size:13px; font-weight:600; cursor:pointer;
+    font-family:inherit;
+  }
+  .topbar-actions .btn-out:hover{ border-color:#fff; }
+
+  .content{ padding:24px 20px 60px; max-width:900px; margin:0 auto; }
+
+  /* stats row */
+  .stats-row{ display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin-bottom:24px; }
+  .stat-card{ background:var(--card); border:1px solid var(--cream-deep); border-radius:14px; padding:16px 18px; }
+  .stat-card .stat-num{ font-family:'Fraunces',serif; font-size:36px; font-weight:600; }
+  .stat-card .stat-lbl{ font-size:12px; color:#8a7a64; text-transform:uppercase; letter-spacing:2px; margin-top:2px; }
+  .stat-card.green .stat-num{ color:var(--green); }
+  .stat-card.gold .stat-num{ color:var(--gold-deep); }
+  .stat-card.red .stat-num{ color:var(--maroon); }
+
+  /* filters */
+  .filters{ display:flex; gap:10px; flex-wrap:wrap; margin-bottom:18px; align-items:center; }
+  .filters select, .filters input[type=text]{
+    padding:9px 12px; border:1.5px solid var(--cream-deep); border-radius:10px;
+    font-family:'Space Grotesk',sans-serif; font-size:14px; background:var(--cream);
+    color:var(--ink);
+  }
+  .filters select:focus, .filters input:focus{ outline:2px solid var(--gold); border-color:var(--gold); }
+  .filters label{ font-size:13px; font-weight:600; color:var(--gold-deep); }
+
+  /* candidate cards */
+  .c-card{
+    background:var(--card); border:1px solid var(--cream-deep); border-radius:16px;
+    padding:18px 20px; margin-bottom:14px; cursor:pointer;
+    transition:box-shadow .15s, border-color .15s;
+  }
+  .c-card:hover{ border-color:var(--gold); box-shadow:0 4px 18px rgba(200,153,44,0.15); }
+  .c-card.expanded{ border-color:var(--gold); }
+  .c-card-header{ display:flex; align-items:center; gap:16px; }
+  .score-circle{
+    width:56px; height:56px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    font-family:'Fraunces',serif; font-weight:600; font-size:22px; color:#fff; flex-shrink:0;
+  }
+  .score-circle.high{ background:var(--green); }
+  .score-circle.mid{ background:var(--gold); }
+  .score-circle.low{ background:var(--maroon); }
+  .c-main{ flex:1; min-width:0; }
+  .c-main .c-name{ font-weight:700; font-size:17px; }
+  .c-main .c-meta{ font-size:13px; color:#8a7a64; margin-top:2px; }
+  .c-main .c-rec{ font-size:13.5px; margin-top:5px; line-height:1.4; }
+  .c-toggle{ font-size:20px; color:#c2b29a; flex-shrink:0; }
+
+  /* expanded detail */
+  .c-detail{ margin-top:16px; display:none; border-top:1px solid var(--cream-deep); padding-top:16px; }
+  .c-card.expanded .c-detail{ display:block; }
+
+  .detail-grid{ display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-bottom:16px; }
+  @media(max-width:580px){ .detail-grid{ grid-template-columns:1fr; } }
+
+  .detail-section h3{ font-size:13px; letter-spacing:3px; text-transform:uppercase; color:var(--gold-deep); font-weight:600; margin:0 0 10px; }
+  .score-row{ display:flex; align-items:center; justify-content:space-between; margin-bottom:7px; }
+  .score-row .sr-label{ font-size:13.5px; }
+  .score-row .sr-bar{ flex:1; height:6px; background:var(--cream-deep); border-radius:3px; margin:0 10px; overflow:hidden; }
+  .score-row .sr-fill{ height:100%; border-radius:3px; background:var(--gold); transition:width .3s; }
+  .score-row .sr-fill.null{ background:var(--cream-deep); }
+  .score-row .sr-val{ font-size:13px; font-weight:700; width:16px; text-align:right; color:var(--gold-deep); }
+
+  .open-answers{ margin-top:4px; }
+  .qa{ margin-bottom:12px; }
+  .qa .q{ font-size:12.5px; font-weight:600; color:#8a7a64; margin-bottom:4px; }
+  .qa .a{ font-size:14px; line-height:1.5; background:var(--cream); border-radius:8px; padding:10px 12px; }
+
+  .action-row{ display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; }
+  .btn-accept{ padding:10px 20px; border:none; border-radius:10px; background:var(--green); color:#fff; font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:14px; cursor:pointer; }
+  .btn-reject{ padding:10px 20px; border:1.5px solid var(--maroon); border-radius:10px; background:transparent; color:var(--maroon); font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:14px; cursor:pointer; }
+  .btn-delete{ padding:10px 20px; border:1.5px solid #ccc; border-radius:10px; background:transparent; color:#999; font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:13px; cursor:pointer; margin-left:auto; }
+  .btn-delete:hover{ border-color:var(--maroon); color:var(--maroon); }
+  .status-badge{ display:inline-block; font-size:12px; font-weight:700; padding:4px 12px; border-radius:999px; margin-left:10px; vertical-align:middle; }
+  .status-badge.accepted{ background:rgba(92,122,58,0.15); color:var(--green); }
+  .status-badge.rejected{ background:rgba(156,59,38,0.12); color:var(--maroon); }
+
+  /* loading / empty */
+  .loading{ text-align:center; padding:60px; color:#8a7a64; font-size:15px; }
+  .empty-state{ text-align:center; padding:60px 20px; color:#8a7a64; }
+  .empty-state .icon{ font-size:48px; margin-bottom:12px; }
+  .empty-state p{ font-size:15px; }
+
+  .legend{ display:flex; gap:16px; flex-wrap:wrap; font-size:12.5px; color:#8a7a64; margin-bottom:18px; }
+  .legend span{ display:flex; align-items:center; gap:6px; }
+  .legend .dot{ width:10px; height:10px; border-radius:50%; }
+  .dot.green{ background:var(--green); }
+  .dot.gold{ background:var(--gold); }
+  .dot.red{ background:var(--maroon); }
+
+  .section-title{ font-family:'Fraunces',serif; font-size:22px; font-weight:600; margin:0 0 6px; }
+  .section-sub{ font-size:13px; color:#8a7a64; margin-bottom:16px; }
+</style>
+</head>
+<body>
+
+<!-- PIN SCREEN -->
+<div id="pin-screen">
+  <div class="logo-area">
+    <div class="eyebrow">Parroquia San Marcos Evangelista</div>
+    <h1>Panel de Administración</h1>
+    <div class="sub">Dimensión de Comunicación · Acceso restringido</div>
+  </div>
+  <div class="pin-box">
+    <h2>🔐 Ingresa tu PIN</h2>
+    <p>Este panel es exclusivo para el encargado del equipo de comunicación.</p>
+    <input type="password" id="pin-input" maxlength="6" placeholder="• • • • • •" autocomplete="off">
+    <button id="pin-btn">Entrar</button>
+    <div class="pin-error" id="pin-error">PIN incorrecto. Intenta de nuevo.</div>
+  </div>
+</div>
+
+<!-- ADMIN PANEL -->
+<div id="admin-panel">
+  <div class="topbar">
+    <div class="brand">
+      <div class="eyebrow">Admin · Dimensión de Comunicación</div>
+      <h1>Resultados de postulación</h1>
+    </div>
+    <div class="topbar-actions">
+      <span class="badge" id="total-badge">0 postulantes</span>
+      <button class="btn-out" id="logout-btn">Cerrar sesión</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- stats -->
+    <div class="stats-row">
+      <div class="stat-card green">
+        <div class="stat-num" id="stat-high">0</div>
+        <div class="stat-lbl">Muy recomendables</div>
+      </div>
+      <div class="stat-card gold">
+        <div class="stat-num" id="stat-mid">0</div>
+        <div class="stat-lbl">Con acompañamiento</div>
+      </div>
+      <div class="stat-card red">
+        <div class="stat-num" id="stat-low">0</div>
+        <div class="stat-lbl">Aún no listos</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="stat-total">0</div>
+        <div class="stat-lbl">Total postulantes</div>
+      </div>
+    </div>
+
+    <div class="legend">
+      <span><span class="dot green"></span> Muy recomendable (75–100)</span>
+      <span><span class="dot gold"></span> Con acompañamiento (55–74)</span>
+      <span><span class="dot red"></span> Aún no listo (0–54)</span>
+    </div>
+
+    <!-- filters -->
+    <div class="filters">
+      <label>Filtrar:</label>
+      <select id="filter-level">
+        <option value="">Todos</option>
+        <option value="high">Muy recomendables</option>
+        <option value="mid">Con acompañamiento</option>
+        <option value="low">Aún no listos</option>
+      </select>
+      <select id="filter-status">
+        <option value="">Todos los estados</option>
+        <option value="pending">Sin decisión</option>
+        <option value="accepted">Aceptados</option>
+        <option value="rejected">Rechazados</option>
+      </select>
+      <input type="text" id="filter-search" placeholder="Buscar por nombre…" style="flex:1;min-width:160px;">
+    </div>
+
+    <div class="section-title">Postulantes</div>
+    <div class="section-sub">Haz clic en una tarjeta para ver el detalle completo.</div>
+
+    <div id="candidates-list">
+      <div class="loading">Cargando postulantes…</div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
+  import { getFirestore, collection, getDocs, doc, updateDoc, deleteDoc, onSnapshot, orderBy, query }
+    from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCjpmUpobKIohYT1cgCgstcFx65gOUjIL8",
+    authDomain: "cuestionario-44562.firebaseapp.com",
+    projectId: "cuestionario-44562",
+    storageBucket: "cuestionario-44562.firebasestorage.app",
+    messagingSenderId: "970724147472",
+    appId: "1:970724147472:web:9ab8674cff696e589de595"
+  };
+  const fbApp = initializeApp(firebaseConfig);
+  const db = getFirestore(fbApp);
+
+  // ---- PIN ----
+  const CORRECT_PIN = '1234'; // ← CAMBIA ESTO a tu PIN personal
+  let authenticated = false;
+
+  document.getElementById('pin-btn').addEventListener('click', tryPin);
+  document.getElementById('pin-input').addEventListener('keydown', e => { if (e.key === 'Enter') tryPin(); });
+
+  function tryPin() {
+    const val = document.getElementById('pin-input').value.trim();
+    if (val === CORRECT_PIN) {
+      authenticated = true;
+      document.getElementById('pin-screen').style.display = 'none';
+      document.getElementById('admin-panel').style.display = 'block';
+      startListening();
+    } else {
+      document.getElementById('pin-error').style.display = 'block';
+      document.getElementById('pin-input').value = '';
+    }
+  }
+
+  document.getElementById('logout-btn').addEventListener('click', () => {
+    authenticated = false;
+    document.getElementById('pin-screen').style.display = 'flex';
+    document.getElementById('admin-panel').style.display = 'none';
+    document.getElementById('pin-input').value = '';
+    document.getElementById('pin-error').style.display = 'none';
+  });
+
+  // ---- data ----
+  let allCandidates = [];
+
+  function startListening() {
+    const q = query(collection(db, 'postulantes'), orderBy('timestamp', 'desc'));
+    onSnapshot(q, snapshot => {
+      allCandidates = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+      updateStats();
+      renderList();
+    });
+  }
+
+  function updateStats() {
+    const total = allCandidates.length;
+    const high = allCandidates.filter(c => c.level === 'high').length;
+    const mid  = allCandidates.filter(c => c.level === 'mid').length;
+    const low  = allCandidates.filter(c => c.level === 'low').length;
+    document.getElementById('stat-total').textContent = total;
+    document.getElementById('stat-high').textContent = high;
+    document.getElementById('stat-mid').textContent = mid;
+    document.getElementById('stat-low').textContent = low;
+    document.getElementById('total-badge').textContent = total + (total === 1 ? ' postulante' : ' postulantes');
+  }
+
+  // ---- filters ----
+  ['filter-level','filter-status','filter-search'].forEach(id => {
+    document.getElementById(id).addEventListener('input', renderList);
+  });
+
+  function getFiltered() {
+    const level = document.getElementById('filter-level').value;
+    const status = document.getElementById('filter-status').value;
+    const search = document.getElementById('filter-search').value.toLowerCase();
+    return allCandidates.filter(c => {
+      if (level && c.level !== level) return false;
+      if (status === 'pending' && (c.status === 'accepted' || c.status === 'rejected')) return false;
+      if (status === 'accepted' && c.status !== 'accepted') return false;
+      if (status === 'rejected' && c.status !== 'rejected') return false;
+      if (search && !c.nombre?.toLowerCase().includes(search)) return false;
+      return true;
+    });
+  }
+
+  function renderList() {
+    const list = document.getElementById('candidates-list');
+    const filtered = getFiltered();
+
+    if (!allCandidates.length) {
+      list.innerHTML = `<div class="empty-state"><div class="icon">📭</div><p>Aún no hay postulantes. Comparte el link del cuestionario y los resultados aparecerán aquí.</p></div>`;
+      return;
+    }
+    if (!filtered.length) {
+      list.innerHTML = `<div class="empty-state"><div class="icon">🔍</div><p>Ningún postulante coincide con ese filtro.</p></div>`;
+      return;
+    }
+
+    list.innerHTML = filtered.map(c => {
+      const metaParts = [];
+      if (c.edad) metaParts.push(c.edad + ' años');
+      if (c.ocupacion) metaParts.push(c.ocupacion);
+      if (c.telefono) metaParts.push(c.telefono);
+      const meta = metaParts.join(' · ');
+      const areas = (c.areas || []).join(' · ') || 'Sin área';
+      const statusBadge = c.status === 'accepted' ? '<span class="status-badge accepted">✓ Aceptado</span>'
+                        : c.status === 'rejected' ? '<span class="status-badge rejected">✗ Rechazado</span>'
+                        : '';
+
+      const s = c.scores || {};
+      const scoreRows = (label, key, max5) => {
+        const v = s[key];
+        const pct = v !== null && v !== undefined ? (v / 5) * 100 : 0;
+        const cls = v === null || v === undefined ? 'null' : '';
+        const val = v !== null && v !== undefined ? v : '–';
+        return `<div class="score-row">
+          <span class="sr-label">${label}</span>
+          <div class="sr-bar"><div class="sr-fill ${cls}" style="width:${pct}%"></div></div>
+          <span class="sr-val">${val}</span>
+        </div>`;
+      };
+
+      const date = c.timestamp?.toDate ? c.timestamp.toDate().toLocaleDateString('es-MX', {day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}) : '';
+
+      return `
+      <div class="c-card" data-id="${c.id}">
+        <div class="c-card-header">
+          <div class="score-circle ${c.level || 'low'}">${c.scorePct ?? '–'}</div>
+          <div class="c-main">
+            <div class="c-name">${esc(c.nombre || 'Sin nombre')}${statusBadge}</div>
+            <div class="c-meta">${esc(meta)} · ${esc(areas)}</div>
+            <div class="c-rec">${esc(c.recText || '')}</div>
+          </div>
+          <div class="c-toggle">›</div>
+        </div>
+
+        <div class="c-detail">
+          <div class="detail-grid">
+            <div class="detail-section">
+              <h3>Vida parroquial</h3>
+              ${scoreRows('Asistencia a misa', 'asistencia')}
+              ${scoreRows('Participación previa', 'participacion')}
+              ${scoreRows('Motivación de servicio', 'motivacion')}
+              ${scoreRows('Disponibilidad', 'disponibilidad')}
+              ${scoreRows('Vida sacramental', 'sacramentos')}
+              ${scoreRows('Partes de la misa', 'partes_misa')}
+            </div>
+            <div class="detail-section">
+              <h3>Habilidades técnicas</h3>
+              ${scoreRows('Foto / video celular', 'foto_video')}
+              ${scoreRows('Edición', 'edicion')}
+              ${scoreRows('Redes sociales', 'redes')}
+              ${scoreRows('Diseño gráfico', 'diseno')}
+              ${scoreRows('Locución / cámara', 'locucion')}
+              ${scoreRows('Streaming en vivo', 'streaming')}
+            </div>
+            <div class="detail-section">
+              <h3>Criterio</h3>
+              ${scoreRows('Criterio de contenido', 'criterio')}
+              ${scoreRows('Tono parroquial', 'tono')}
+              ${scoreRows('Confidencialidad', 'confidencialidad')}
+              ${scoreRows('Partes de la misa', 'partes_misa')}
+            </div>
+            <div class="detail-section">
+              <h3>Compromiso</h3>
+              ${scoreRows('Responsabilidad', 'responsabilidad')}
+              ${scoreRows('Apertura al feedback', 'feedback')}
+              ${scoreRows('Aprendizaje continuo', 'aprendizaje')}
+            </div>
+          </div>
+
+          <div class="open-answers">
+            <h3 style="font-size:13px;letter-spacing:3px;text-transform:uppercase;color:var(--gold-deep);font-weight:600;margin:0 0 10px;">Respuestas abiertas</h3>
+            ${c.porque ? `<div class="qa"><div class="q">¿Por qué quiere unirse?</div><div class="a">${esc(c.porque)}</div></div>` : ''}
+            ${c.idea   ? `<div class="qa"><div class="q">Idea propuesta para las redes</div><div class="a">${esc(c.idea)}</div></div>` : ''}
+            ${c.extra  ? `<div class="qa"><div class="q">Algo más sobre él/ella</div><div class="a">${esc(c.extra)}</div></div>` : ''}
+            ${c.referencia ? `<div class="qa"><div class="q">Referencia en la parroquia</div><div class="a">${esc(c.referencia)}</div></div>` : ''}
+          </div>
+
+          ${date ? `<div style="font-size:12px;color:#a3937a;margin-top:10px;">Enviado el ${date}</div>` : ''}
+
+          <div class="action-row">
+            <button class="btn-accept" data-action="accept" data-id="${c.id}">✓ Aceptar</button>
+            <button class="btn-reject" data-action="reject" data-id="${c.id}">✗ Rechazar</button>
+            <button class="btn-delete" data-action="delete" data-id="${c.id}">🗑 Eliminar</button>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+
+    // toggle expand
+    list.querySelectorAll('.c-card').forEach(card => {
+      card.querySelector('.c-card-header').addEventListener('click', () => {
+        const isOpen = card.classList.contains('expanded');
+        list.querySelectorAll('.c-card').forEach(c => c.classList.remove('expanded'));
+        if (!isOpen) card.classList.add('expanded');
+        card.querySelector('.c-toggle').textContent = card.classList.contains('expanded') ? '˅' : '›';
+      });
+    });
+
+    // action buttons
+    list.querySelectorAll('[data-action]').forEach(btn => {
+      btn.addEventListener('click', async e => {
+        e.stopPropagation();
+        const id = btn.dataset.id;
+        const action = btn.dataset.action;
+        if (action === 'delete') {
+          if (!confirm('¿Eliminar este postulante permanentemente?')) return;
+          await deleteDoc(doc(db, 'postulantes', id));
+        } else {
+          await updateDoc(doc(db, 'postulantes', id), { status: action === 'accept' ? 'accepted' : 'rejected' });
+        }
+      });
+    });
+  }
+
+  function esc(str) {
+    const d = document.createElement('div');
+    d.textContent = str || '';
+    return d.innerHTML;
+  }
+</script>
+</body>
+</html>
